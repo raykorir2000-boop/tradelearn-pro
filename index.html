@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>TradeLearn PRO</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<style>
+body {font-family:Arial;margin:0;background:#0b1220;color:white;}
+header{padding:15px;background:#111827;display:flex;justify-content:space-between}
+.container{padding:20px}
+.card{background:#1f2937;padding:15px;border-radius:10px;margin:10px 0}
+input{width:100%;padding:10px;margin:5px 0}
+button{padding:10px;border:none;border-radius:8px;background:#38bdf8}
+.hidden{display:none}
+</style>
+</head>
+
+<body>
+
+<header>
+<h3>TradeLearn PRO</h3>
+</header>
+
+<div class="container">
+
+<!-- LOGIN -->
+<div id="authBox" class="card">
+<h3>Login / Register</h3>
+<input id="email" placeholder="Email">
+<input id="password" type="password" placeholder="Password">
+
+<button onclick="register()">Register</button>
+<button onclick="login()">Login</button>
+</div>
+
+<!-- PAYMENT -->
+<div id="paymentBox" class="card hidden">
+<h3>Unlock Access</h3>
+<p>Pay M-Pesa to access courses</p>
+<button onclick="pay()">Pay (Manual Mode)</button>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="card hidden">
+<h2>Welcome to TradeLearn</h2>
+
+<h3>Forex Course</h3>
+<p>EUR/USD, GBP/USD, pips, leverage</p>
+
+<h3>Crypto Course</h3>
+<p>Bitcoin, Ethereum, blockchain</p>
+</div>
+
+</div>
+
+<script>
+
+// FIREBASE (YOU WILL UPDATE LATER)
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID"
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+let user = null;
+
+// LOGIN CHECK
+auth.onAuthStateChanged(async u=>{
+ if(u){
+  user = u;
+  document.getElementById("authBox").classList.add("hidden");
+
+  const doc = await db.collection("users").doc(u.uid).get();
+
+  if(doc.exists && doc.data().paid){
+    document.getElementById("dashboard").classList.remove("hidden");
+  } else {
+    document.getElementById("paymentBox").classList.remove("hidden");
+  }
+ }
+});
+
+// REGISTER
+function register(){
+ auth.createUserWithEmailAndPassword(email.value,password.value);
+}
+
+// LOGIN
+function login(){
+ auth.signInWithEmailAndPassword(email.value,password.value);
+}
+
+// PAYMENT (MANUAL MODE FOR PHONE USERS)
+function pay(){
+ alert("Send M-Pesa to YOUR NUMBER then I will approve manually");
+
+ db.collection("users").doc(user.uid).set({
+  paid:true
+ },{merge:true});
+
+ document.getElementById("paymentBox").classList.add("hidden");
+ document.getElementById("dashboard").classList.remove("hidden");
+}
+
+</script>
+
+</body>
+</html>
